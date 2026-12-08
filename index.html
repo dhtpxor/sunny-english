@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f6b62">
+<title>써니 영어</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f7f2ea;--card:#fffdf9;--ink:#1f2a2a;--sub:#5f6b68;--acc:#0f6b62;--line:#e2d9ca}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:radial-gradient(120% 70% at 50% 0,#d7ece6,var(--bg));color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+img{width:132px;height:132px;border-radius:32px;box-shadow:0 10px 30px rgba(15,107,98,.18)}
+h1{font-size:22px;margin:18px 0 4px;letter-spacing:-.02em}
+p{margin:0;color:var(--sub);font-size:15px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;min-width:220px;margin-top:22px;border:0;border-radius:999px;background:var(--acc);color:#fff;font:inherit;font-weight:600;font-size:17px;text-decoration:none;padding:0 26px;cursor:pointer}
+.sub{background:var(--card);color:var(--ink);border:1px solid var(--line);margin-top:10px}
+.card{margin-top:22px;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;font-size:14px;color:var(--sub)}
+.card ol{margin:6px 0 0;padding-left:20px}
+.loading::after{content:"";display:inline-block;width:16px;height:16px;margin-left:10px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<img src="icon-512.png" alt="써니 선생님">
+<h1>써니 선생님 AI 영어 회화</h1>
+<p>초급 영어 말하기 연습</p>
+
+<a class="btn" id="go" href="https://claude.ai/artifact/LiD3nqssydTdXsNDC5RukB">수업 시작하기</a>
+<button class="btn sub" id="install" hidden>폰에 앱 설치하기</button>
+
+<div class="card" id="help" hidden>
+  <b style="color:var(--ink)">설치 방법</b>
+  <ol>
+    <li>크롬 오른쪽 위 ⋮ 메뉴를 누릅니다.</li>
+    <li>"앱 설치" 또는 "홈 화면에 추가"를 누른 뒤 "설치"를 고릅니다.</li>
+    <li>앱 목록에 생긴 "써니 영어"를 엽니다.</li>
+  </ol>
+</div>
+<div class="card" id="note">대화는 클로드 계정으로 진행됩니다. 처음 한 번은 클로드에 로그인해 주세요.</div>
+
+<script>
+(function(){
+  var URL_TUTOR="https://claude.ai/artifact/LiD3nqssydTdXsNDC5RukB";
+  var installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  var go=document.getElementById("go"),btn=document.getElementById("install"),help=document.getElementById("help");
+  if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+  if(installed){
+    // 설치된 앱으로 열었을 때: 잠깐 시작 화면을 보여 주고 바로 수업으로 이동
+    var gone=false;
+    go.classList.add("loading");go.textContent="수업 여는 중";
+    setTimeout(function(){if(!gone){gone=true;location.href=URL_TUTOR}},700);
+    window.addEventListener("pageshow",function(e){if(e.persisted){go.classList.remove("loading");go.textContent="수업 다시 열기"}});
+    return;
+  }
+  var deferred=null;
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;btn.hidden=false;help.hidden=true});
+  btn.addEventListener("click",function(){
+    if(!deferred){help.hidden=false;return}
+    deferred.prompt();
+    deferred.userChoice.then(function(){deferred=null;btn.hidden=true});
+  });
+  window.addEventListener("appinstalled",function(){btn.hidden=true;help.hidden=true});
+  // 설치 버튼이 안 뜨는 브라우저에서는 메뉴로 설치하는 방법을 보여 줌
+  setTimeout(function(){if(!deferred)help.hidden=false},2500);
+})();
+</script>
+</body>
+</html>
